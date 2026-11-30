@@ -206,6 +206,25 @@ h1,h2,h3,p{margin:0}
 .fmsg.ok{color:#b8ffb0}.fmsg.err{color:#ffb4a6}
 #f-submit[disabled]{opacity:.6;cursor:progress}
 
+/* More work */
+.more{display:flex;flex-direction:column;gap:14px;margin-top:6px;padding-top:18px;border-top:1px solid var(--hair)}
+.more-count{font-family:var(--font-mono);font-size:13px;color:var(--soft)}
+.more-count b{font-family:var(--font-display);font-size:30px;font-weight:800;color:var(--accent);margin-right:4px}
+.more-head h3{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin-top:4px}
+.more-filter{display:flex;flex-wrap:wrap;gap:6px}
+.more-filter button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:var(--panel);font-family:var(--font-mono);font-size:12px}
+.more-filter button.sel{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.more-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:720px){.more-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.more-grid{grid-template-columns:repeat(3,1fr)}}
+.more-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;border:1px solid var(--hair);background:var(--panel)}
+.more-card[hidden]{display:none}
+.more-card h4{margin:0;font-size:16px;font-weight:700}
+.more-card p{color:var(--soft);font-size:14px;margin:0}
+.mc-cat{font-family:var(--font-mono);font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)!important}
+.more-card.demo{border-style:dashed}
+.mc-note{font-size:12px!important;font-style:italic}
+
 /* Client testimonial */
 .quote{margin:0;padding:14px 16px;border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:rgba(10,6,16,.32);display:grid;gap:8px}
 .quote p{color:var(--cream);font-size:15px;line-height:1.55}
@@ -586,6 +605,29 @@ h1,h2,h3,p{margin:0}
 <span id="wcount">01 / 05</span>
 <button aria-label="Projek seterusnya" data-en-aria-label="Next project" data-step="1" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
 </div>
+<div class="more" data-group-more>
+<div class="more-head">
+<p class="more-count"><b>15+</b> <span data-en="websites, systems and digital products built">website, sistem dan produk digital dibina</span></p>
+<h3><span data-en="More of our work">Lebih banyak kerja kami</span></h3>
+</div>
+<div class="more-filter" role="group" aria-label="Tapis projek" data-en-aria-label="Filter projects">
+<button type="button" class="sel" data-mf="all" aria-pressed="true"><span data-en="All">Semua</span></button>
+<button type="button" data-mf="klien" aria-pressed="false"><span data-en="Clients">Klien</span></button>
+<button type="button" data-mf="produk" aria-pressed="false"><span data-en="Products">Produk</span></button>
+<button type="button" data-mf="dalaman" aria-pressed="false"><span data-en="In-house">Dalaman</span></button>
+<button type="button" data-mf="demo" aria-pressed="false"><span data-en="Demo">Demo</span></button>
+</div>
+<div class="more-grid">
+<article class="more-card" data-cat="klien"><p class="mc-cat"><span data-en="Client">Klien</span></p><h4>HFZ Service Mesin Basuh</h4><p><span data-en="Service website">Website servis</span></p></article>
+<article class="more-card" data-cat="klien"><p class="mc-cat"><span data-en="Client">Klien</span></p><h4><span data-en="3-in-1 business dashboard">Dashboard bisnes 3-dalam-1</span></h4><p><span data-en="Tracks profit across a washing machine service, eyewear sales and room rentals for one client.">Pantau untung servis mesin basuh, jualan cermin mata dan sewa bilik untuk seorang klien.</span></p></article>
+<article class="more-card" data-cat="klien"><p class="mc-cat"><span data-en="Client">Klien</span></p><h4>Akademi COE</h4><p><span data-en="3 more course sites: academycoe.com, coecourse.com and a COE page">3 laman kursus tambahan: academycoe.com, coecourse.com dan laman COE</span></p></article>
+<article class="more-card" data-cat="produk"><p class="mc-cat"><span data-en="Own product">Produk sendiri</span></p><h4>PlanMyBiz</h4><p><span data-en="AI business planner for Malaysian entrepreneurs">Perancang bisnes guna AI untuk usahawan Malaysia</span></p></article>
+<article class="more-card" data-cat="produk"><p class="mc-cat"><span data-en="Own product">Produk sendiri</span></p><h4>KitaDigital</h4><p><span data-en="Digital products and eBooks">Produk digital dan eBook</span></p></article>
+<article class="more-card" data-cat="dalaman"><p class="mc-cat"><span data-en="In-house system">Sistem dalaman</span></p><h4>MULTIRICH Command Center</h4><p><span data-en="Net profit dashboard across all businesses, connected to AI staff">Dashboard untung bersih semua bisnes, bersambung dengan staf AI</span></p></article>
+<article class="more-card" data-cat="dalaman"><p class="mc-cat"><span data-en="In-house system">Sistem dalaman</span></p><h4>WebsitesMe</h4><p><span data-en="Packaged website service site for SMEs">Laman servis website pakej untuk SME</span></p><a class="ext" href="https://websitesme.my" target="_blank" rel="noopener">websitesme.my <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></article>
+<article class="more-card demo" data-cat="demo"><p class="mc-cat"><span data-en="Design sample">Contoh reka bentuk</span></p><h4><span data-en="5 demo sites">5 laman demo</span></h4><p>Noir Coffee · Aurelia Spa · Zahra Perfume · Aina Homemade Sambal · Homestay</p><p class="mc-note"><span data-en="Style samples for a cafe, spa, perfume, food and homestay. Not client projects.">Contoh gaya untuk kafe, spa, minyak wangi, makanan dan homestay. Bukan projek klien.</span></p></article>
+</div>
+</div>
 <button class="next" data-go="3" type="button"><span data-en="Next: AI Training">Seterusnya: Latihan AI</span> <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button>
 </div>
 </section>
@@ -935,6 +977,16 @@ h1,h2,h3,p{margin:0}
       }).then(function(){fbtn.disabled=false;});
     });
   }
+
+  // More work filter
+  [].forEach.call(document.querySelectorAll('[data-group-more]'),function(g){
+    var bs=[].slice.call(g.querySelectorAll('[data-mf]')),cs=[].slice.call(g.querySelectorAll('.more-card'));
+    bs.forEach(function(b){b.addEventListener('click',function(){
+      var f=b.getAttribute('data-mf');
+      bs.forEach(function(o){var on=o===b;o.classList.toggle('sel',on);o.setAttribute('aria-pressed',on?'true':'false');});
+      cs.forEach(function(c){c.hidden=!(f==='all'||c.getAttribute('data-cat')===f);});
+    });});
+  });
 
   // Copy email
   var note=document.getElementById('note');
