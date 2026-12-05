@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Terima kasih | Panduan Cookie Traffic</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#fff3e2;color:#120d06;margin:0;padding:24px;line-height:1.5}
+  main{max-width:420px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  h1{font-size:1.3rem;margin:0 0 8px}
+  a.btn{display:block;text-align:center;background:#120d06;color:#fff;font-weight:600;text-decoration:none;padding:14px;border-radius:10px;margin-top:16px}
+  small{color:#555}
+</style>
+</head>
+<body>
+<main>
+  <h1>Terima kasih!</h1>
+  <p id="msg">Menyemak pembayaran anda...</p>
+  <div id="dl"></div>
+  <small>Pautan muat turun sah selama 30 hari dan terhad kepada 5 kali muat turun. Simpan fail PDF anda.</small>
+</main>
+<script>
+  var API = "https://cookie-ebook-api.multirichresources.workers.dev";
+  var id = new URLSearchParams(location.search).get("o");
+  var msg = document.getElementById("msg");
+  var tries = 0;
+  function check() {
+    fetch(API + "/order/" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.status === "paid" && d.download_url && d.download_url.indexOf(API + "/download/") === 0) {
+        msg.textContent = "Pembayaran disahkan. Ebook anda sedia dimuat turun.";
+        var a = document.createElement("a");
+        a.className = "btn"; a.href = d.download_url; a.textContent = "Muat turun ebook (PDF)";
+        document.getElementById("dl").appendChild(a);
+        return;
+      }
+      if (d.status === "failed" || d.status === "revoked" || d.error) { msg.textContent = "Pesanan tidak dijumpai atau tidak sah."; return; }
+      if (++tries < 30) { setTimeout(check, 3000); }
+      else { msg.textContent = "Pembayaran masih disemak. Sila muat semula halaman ini sebentar lagi."; }
+    }).catch(function () { if (++tries < 30) setTimeout(check, 3000); });
+  }
+  if (!id) { msg.textContent = "Pautan tidak sah."; } else { check(); }
+</script>
+</body>
+</html>
