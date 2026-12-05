@@ -1,8 +1,9 @@
 // cookie-ebook-api — Cloudflare Worker (single file, paste-able in dashboard "Edit code")
 // Bindings : DB (D1 cookie-ebook-orders), FILES (R2 cookie-ebook-files)
-// Text vars: ALLOWED_ORIGIN, PRICE_SEN, PDF_KEY, CHIP_MODE
-// Secrets  : CHIP_SECRET_KEY, CHIP_BRAND_ID, TOKEN_SECRET
-// Routes   : POST /checkout | POST /webhook/chip | GET /order/:id | GET /download/:token
+// Text vars: ALLOWED_ORIGIN, PRICE_SEN, PDF_KEY, CHIP_MODE, SHEETS_COPY_URL (pilihan)
+// Secrets  : CHIP_SECRET_KEY, CHIP_BRAND_ID
+// Routes   : POST /checkout | POST /webhook/chip | POST /order/status | POST /download
+// Akses    : pembeli memegang `claim` rahsia (rawak, hash sahaja disimpan). ID order sahaja TIDAK memberi akses.
 
 const CHIP = "https://gate.chip-in.asia/api/v1";
 const PRODUCT_NAME = "Dari Rugi RM30 ke Untung 42% (Ebook)";
@@ -13,11 +14,15 @@ let cachedKey = null;
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const sha256Hex = async (s) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
-
-async function makeToken(env, orderId) {
-  const key = await crypto.subtle.importKey("raw", enc.encode(env.TOKEN_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, enc.encode("dl:" + orderId)));
+const newClaim = () => hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
+const UUID = /^[0-9a-f-]{36}$/;
+const CLAIM = /^[0-9a-f]{64}$/;
 
 function cors(env) {
   return {
@@ -65,14 +70,17 @@ async function checkout(request, env) {
   try { body = await request.json(); } catch { return json(env, { error: "bad_request" }, 400); }
   const email = String(body.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return json(env, { error: "invalid_email" }, 400);
+  const fullName = String(body.name || "").trim().replace(/\s+/g, " ");
+  if (fullName.length < 2 || fullName.length > 100) return json(env, { error: "invalid_name" }, 400);
 
   const amount = parseInt(env.PRICE_SEN, 10); // price comes from server config, never from the browser
   if (!Number.isInteger(amount) || amount <= 0) return json(env, { error: "server_misconfigured" }, 500);
 
   const id = crypto.randomUUID();
+  const claim = newClaim(); // rahsia pembeli; hanya hash disimpan, tidak dimasukkan dalam sebarang URL
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("INSERT INTO orders (id,email,amount_sen,currency,status,created_at) VALUES (?,?,?,?,?,?)")
-    .bind(id, email, amount, "MYR", "pending", now).run();
+  await env.DB.prepare("INSERT INTO orders (id,email,full_name,amount_sen,currency,status,claim_hash,created_at) VALUES (?,?,?,?,?,?,?,?)")
+    .bind(id, email, fullName, amount, "MYR", "pending", await sha256Hex(claim), now).run();
 
   const origin = new URL(request.url).origin;
   const page = env.ALLOWED_ORIGIN + "/panduan-cookie-traffic/";
@@ -80,10 +88,10 @@ async function checkout(request, env) {
     method: "POST",
     body: JSON.stringify({
       brand_id: env.CHIP_BRAND_ID,
-      client: { email },
+      client: { email, full_name: fullName },
       reference: id,
       send_receipt: true,
-      success_redirect: page + "terima-kasih/?o=" + id,
+      success_redirect: page + "terima-kasih/?o=" + id, // hanya ID order; tidak cukup untuk akses
       failure_redirect: page + "?status=gagal",
       cancel_redirect: page + "?status=batal",
       success_callback: origin + "/webhook/chip",
@@ -97,7 +105,7 @@ async function checkout(request, env) {
   }
   const p = await res.json();
   await env.DB.prepare("UPDATE orders SET chip_purchase_id=? WHERE id=?").bind(p.id, id).run();
-  return json(env, { checkout_url: p.checkout_url });
+  return json(env, { checkout_url: p.checkout_url, order_id: id, claim });
 }
 
 async function webhook(request, env) {
@@ -126,39 +134,54 @@ async function webhook(request, env) {
     return new Response("ok", { status: 200 });
   }
 
-  const token = await makeToken(env, order.id);
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("UPDATE orders SET status='paid', paid_at=?, token_hash=?, expires_at=? WHERE id=? AND status!='paid'")
-    .bind(now, await sha256Hex(token), now + DOWNLOAD_DAYS * 86400, order.id).run();
+  await env.DB.prepare("UPDATE orders SET status='paid', paid_at=?, expires_at=? WHERE id=? AND status!='paid'")
+    .bind(now, now + DOWNLOAD_DAYS * 86400, order.id).run();
   return new Response("ok", { status: 200 });
 }
 
-async function orderStatus(id, env, origin) {
-  if (!/^[0-9a-f-]{36}$/.test(id)) return json(env, { error: "not_found" }, 404);
-  const o = await env.DB.prepare("SELECT id,status,revoked FROM orders WHERE id=?").bind(id).first();
-  if (!o) return json(env, { error: "not_found" }, 404);
-  if (o.status !== "paid" || o.revoked) return json(env, { status: o.revoked ? "revoked" : o.status });
-  return json(env, { status: "paid", download_url: origin + "/download/" + (await makeToken(env, o.id)) });
+async function readOwned(request, env) {
+  let b;
+  try { b = await request.json(); } catch { return null; }
+  const id = String((b && b.id) || ""), claim = String((b && b.claim) || "");
+  if (!UUID.test(id) || !CLAIM.test(claim)) return null;
+  const o = await env.DB.prepare("SELECT * FROM orders WHERE id=?").bind(id).first();
+  // respons sama untuk "tiada order" dan "claim salah" supaya order tidak boleh diteka
+  if (!o || !o.claim_hash || !safeEqual(o.claim_hash, await sha256Hex(claim))) return null;
+  return { o, claimHash: o.claim_hash };
 }
 
-async function download(token, env) {
-  if (!/^[0-9a-f]{64}$/.test(token)) return new Response("Not found", { status: 404 });
-  const h = await sha256Hex(token);
+async function orderStatus(request, env) {
+  const own = await readOwned(request, env);
+  if (!own) return json(env, { error: "not_found" }, 404);
+  const o = own.o, now = Math.floor(Date.now() / 1000);
+  if (o.revoked) return json(env, { status: "revoked" });
+  if (o.status !== "paid") return json(env, { status: o.status });
+  if (o.expires_at <= now) return json(env, { status: "expired" });
+  const out = { status: "paid", downloads_left: Math.max(0, o.max_downloads - o.download_count) };
+  if (env.SHEETS_COPY_URL) out.bonus_url = env.SHEETS_COPY_URL;
+  return json(env, out);
+}
+
+async function download(request, env) {
+  const own = await readOwned(request, env);
+  if (!own) return json(env, { error: "not_found" }, 404);
   const now = Math.floor(Date.now() / 1000);
-  // atomic: only count a download if the order is valid and under the limit
+  // atomik: kira muat turun hanya jika order sah, belum tamat, belum dibatalkan dan di bawah had
   const upd = await env.DB.prepare(
-    "UPDATE orders SET download_count=download_count+1 WHERE token_hash=? AND status='paid' AND revoked=0 AND expires_at>? AND download_count<max_downloads"
-  ).bind(h, now).run();
-  if (!upd.meta || upd.meta.changes !== 1) return new Response("Pautan tidak sah atau telah tamat.", { status: 403 });
+    "UPDATE orders SET download_count=download_count+1 WHERE id=? AND claim_hash=? AND status='paid' AND revoked=0 AND expires_at>? AND download_count<max_downloads"
+  ).bind(own.o.id, own.claimHash, now).run();
+  if (!upd.meta || upd.meta.changes !== 1) return json(env, { error: "not_allowed" }, 403);
 
   const obj = await env.FILES.get(env.PDF_KEY);
-  if (!obj) return new Response("Fail tidak dijumpai.", { status: 404 });
+  if (!obj) return json(env, { error: "file_missing" }, 404);
   return new Response(obj.body, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'attachment; filename="Dari-Rugi-RM30-ke-Untung-42.pdf"',
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex",
+      ...cors(env),
     },
   });
 }
@@ -171,8 +194,8 @@ export default {
     try {
       if (pathname === "/checkout" && request.method === "POST") return await checkout(request, env);
       if (pathname === "/webhook/chip" && request.method === "POST") return await webhook(request, env);
-      if (pathname.startsWith("/order/") && request.method === "GET") return await orderStatus(pathname.slice(7), env, url.origin);
-      if (pathname.startsWith("/download/") && request.method === "GET") return await download(pathname.slice(10), env);
+      if (pathname === "/order/status" && request.method === "POST") return await orderStatus(request, env);
+      if (pathname === "/download" && request.method === "POST") return await download(request, env);
       if (pathname === "/health") return json(env, { ok: true, mode: env.CHIP_MODE });
       return new Response("Not found", { status: 404 });
     } catch (e) {

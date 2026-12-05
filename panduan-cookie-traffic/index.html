@@ -23,6 +23,7 @@
   <h1>Dari Rugi RM30 ke Untung 42%</h1>
   <p>Ujian aliran bayaran (mod test). Halaman jualan sebenar akan menggantikan halaman ini.</p>
   <form id="f">
+    <input id="name" type="text" placeholder="Nama penuh" autocomplete="name" minlength="2" maxlength="100" required>
     <input id="email" type="email" placeholder="E-mel pembeli" autocomplete="email" required>
     <button id="btn" type="submit">Beli sekarang</button>
   </form>
@@ -41,10 +42,14 @@
     fetch(API + "/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: document.getElementById("email").value })
+      body: JSON.stringify({ name: document.getElementById("name").value, email: document.getElementById("email").value })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.checkout_url) { location.href = d.checkout_url; return; }
-      msg.textContent = d.error === "invalid_email" ? "E-mel tidak sah." : "Maaf, bayaran tidak tersedia buat masa ini.";
+      if (d.checkout_url && d.order_id && d.claim) {
+        // rahsia akses disimpan dalam pelayar pembeli sahaja, bukan dalam URL
+        try { localStorage.setItem("cookie_ebook_order", JSON.stringify({ id: d.order_id, claim: d.claim })); } catch (e) {}
+        location.href = d.checkout_url; return;
+      }
+      msg.textContent = d.error === "invalid_email" ? "E-mel tidak sah." : d.error === "invalid_name" ? "Sila isi nama penuh." : "Maaf, bayaran tidak tersedia buat masa ini.";
       btn.disabled = false;
     }).catch(function () { msg.textContent = "Sambungan gagal. Cuba lagi."; btn.disabled = false; });
   });
