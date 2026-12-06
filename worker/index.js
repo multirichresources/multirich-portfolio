@@ -1,7 +1,7 @@
 // cookie-ebook-api — Cloudflare Worker (single file, paste-able in dashboard "Edit code")
 // Bindings : DB (D1 cookie-ebook-orders), FILES (R2 cookie-ebook-files)
-// Text vars: ALLOWED_ORIGIN, PRICE_SEN, PDF_KEY, CHIP_MODE, SHEETS_COPY_URL (pilihan)
-// Secrets  : CHIP_SECRET_KEY, CHIP_BRAND_ID
+// Text vars: ALLOWED_ORIGIN, PRICE_SEN, PDF_KEY, CHIP_MODE
+// Secrets  : CHIP_SECRET_KEY, CHIP_BRAND_ID, BONUS_COPY_URL (pilihan; URL salinan bonus, tidak dalam Git)
 // Routes   : POST /checkout | POST /webhook/chip | POST /order/status | POST /download
 // Akses    : pembeli memegang `claim` rahsia (rawak, hash sahaja disimpan). ID order sahaja TIDAK memberi akses.
 
@@ -159,7 +159,7 @@ async function orderStatus(request, env) {
   if (o.status !== "paid") return json(env, { status: o.status });
   if (o.expires_at <= now) return json(env, { status: "expired" });
   const out = { status: "paid", downloads_left: Math.max(0, o.max_downloads - o.download_count) };
-  if (env.SHEETS_COPY_URL) out.bonus_url = env.SHEETS_COPY_URL;
+  if (env.BONUS_COPY_URL) out.bonus_url = env.BONUS_COPY_URL;
   return json(env, out);
 }
 
