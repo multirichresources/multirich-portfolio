@@ -22,12 +22,15 @@
   <div id="dl"></div>
   <small>Muat turun terhad kepada 5 kali dalam tempoh 30 hari. Simpan fail PDF anda selepas dimuat turun. Halaman ini hanya berfungsi pada pelayar yang sama yang anda gunakan untuk membeli.</small>
 </main>
+<script src="/panduan-cookie-traffic/checkout-flow.js"></script>
 <script>
   var API = "https://cookie-ebook-api.multirichresources.workers.dev";
   var msg = document.getElementById("msg"), dl = document.getElementById("dl");
   var urlId = new URLSearchParams(location.search).get("o");
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem("cookie_ebook_order") || "null"); } catch (e) {}
+  var st = null;
+  try { st = window.localStorage; } catch (e) {}
+  var claim = (st && urlId) ? CookieCheckout.load(st, urlId) : null; // claim ikut ID order dalam URL
+  var saved = claim ? { id: urlId, claim: claim } : null;
   var tries = 0;
 
   function post(path, body) {
@@ -72,7 +75,7 @@
       else msg.textContent = "Pembayaran masih disemak. Sila muat semula halaman ini sebentar lagi.";
     }).catch(function () { if (++tries < 30) setTimeout(check, 3000); });
   }
-  if (!saved || !saved.id || !saved.claim || (urlId && urlId !== saved.id)) { noAccess(); } else { check(); }
+  if (!saved) { noAccess(); } else { check(); }
 </script>
 </body>
 </html>
