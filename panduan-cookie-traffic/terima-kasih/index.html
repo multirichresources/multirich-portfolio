@@ -20,6 +20,7 @@
   <h1>Terima kasih!</h1>
   <p id="msg">Menyemak pembayaran anda...</p>
   <div id="dl"></div>
+  <small>Ada masalah? E-mel <a href="mailto:multirichresources@gmail.com" style="color:inherit">multirichresources@gmail.com</a>.</small>
   <small>Muat turun terhad kepada 5 kali dalam tempoh 30 hari. Simpan fail PDF anda selepas dimuat turun. Halaman ini hanya berfungsi pada pelayar yang sama yang anda gunakan untuk membeli.</small>
 </main>
 <script src="/panduan-cookie-traffic/checkout-flow.js"></script>
@@ -37,7 +38,7 @@
     return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   }
   function noAccess() {
-    msg.textContent = "Kami tidak dapat mengesahkan pesanan ini pada pelayar ini. Buka halaman ini di pelayar dan peranti yang sama yang digunakan untuk membeli. Jika masih gagal, hubungi penjual dengan rujukan pesanan: " + (urlId || "-");
+    msg.textContent = "Kami tidak dapat mengesahkan pesanan ini pada pelayar ini. Buka halaman ini di pelayar dan peranti yang sama yang digunakan untuk membeli. Jika masih gagal, e-mel multirichresources@gmail.com dengan rujukan pesanan: " + (urlId || "-");
   }
   function showPaid(d) {
     msg.textContent = "Pembayaran disahkan. Ebook anda sedia dimuat turun.";

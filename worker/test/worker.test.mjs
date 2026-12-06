@@ -24,7 +24,7 @@ globalThis.fetch = async (url, init={}) => {
   const m=url.match(/\/purchases\/(pur-\d+)\//); if (m) return new Response(JSON.stringify(chip[m[1]]));
   return new Response("?",{status:500});
 };
-const env = { DB:D1, FILES, ALLOWED_ORIGIN:"https://multirich.my", PRICE_SEN:"4900", PDF_KEY:"ebook-v1.0.pdf", CHIP_MODE:"test", CHIP_SECRET_KEY:"sk_test", CHIP_BRAND_ID:"b1", BONUS_COPY_URL:"https://docs.google.com/spreadsheets/d/EXAMPLE/copy" };
+const env = { DB:D1, FILES, ALLOWED_ORIGIN:"https://multirich.my", PRICE_SEN:"4900", REGULAR_PRICE_SEN:"7900", PDF_KEY:"ebook-v1.0.pdf", CHIP_MODE:"test", CHIP_SECRET_KEY:"sk_test", CHIP_BRAND_ID:"b1", BONUS_COPY_URL:"https://docs.google.com/spreadsheets/d/EXAMPLE/copy" };
 const post = (p, b, h={}) => worker.fetch(new Request("https://api.test"+p,{method:"POST",body:typeof b==="string"?b:JSON.stringify(b),headers:h}), env);
 const get = (p) => worker.fetch(new Request("https://api.test"+p), env);
 let pass=0, fail=0;
@@ -39,6 +39,9 @@ async function pay(orderId, purchaseId) {
   chip[purchaseId].status="paid";
   return post("/webhook/chip", evt, {"X-Signature":sign(evt)});
 }
+
+// config harga
+{ const c = await (await get("/config")).json(); ok("GET /config pulang harga dicaj dan harga biasa dari server", c.price_sen===4900 && c.regular_price_sen===7900 && c.currency==="MYR"); }
 
 // checkout
 ok("checkout tanpa nama ditolak", (await post("/checkout",{email:"a@b.com"})).status===400);

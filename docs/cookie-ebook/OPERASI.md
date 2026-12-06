@@ -16,6 +16,10 @@ Tiada rahsia dalam fail ini. Rahsia hanya dalam secret Cloudflare.
 - PDF dihantar terus oleh Worker (tiada pautan awam). Had 5 muat turun dan 30 hari selepas bayaran. Boleh dibatalkan (`revoked=1`).
 - Batasan: halaman terima kasih hanya berfungsi pada pelayar yang sama dengan pembelian. Jika pembeli hilang akses, penjual boleh semak order dan putuskan pengeluaran semula (lihat bawah). Penghantaran e-mel automatik di luar skop Issue #2 dan memerlukan kelulusan berasingan.
 
+## Halaman jualan
+- `/panduan-cookie-traffic/` ialah halaman jualan penuh. Harga dipaparkan daripada `GET /config` (sama dengan yang dicaj), jadi tukar harga hanya di `wrangler.toml` melalui PR.
+- Halaman kekal `noindex` sehingga Abang Mate lulus jualan sebenar. Untuk dibuka: buang meta robots, tambah dalam `sitemap.xml`.
+
 ## Skema D1
 Lihat `worker/schema.sql`. Migrasi yang telah dijalankan pada pangkalan data semasa (tambahan sahaja, serasi ke belakang):
 ```sql
@@ -25,7 +29,7 @@ ALTER TABLE orders ADD COLUMN full_name TEXT;
 Secret `TOKEN_SECRET` tidak lagi digunakan dan boleh dipadam.
 
 ## Pembolehubah dan secret
-- Text (dalam `worker/wrangler.toml`): `ALLOWED_ORIGIN`, `PRICE_SEN`, `PDF_KEY`, `CHIP_MODE`
+- Text (dalam `worker/wrangler.toml`): `ALLOWED_ORIGIN`, `PRICE_SEN` (harga dicaj), `REGULAR_PRICE_SEN` (harga biasa, rujukan paparan), `PDF_KEY`, `CHIP_MODE`
 - Secret (dashboard sahaja): `CHIP_SECRET_KEY`, `CHIP_BRAND_ID`, `BONUS_COPY_URL` (pilihan; pautan `/copy` templat bonus Google Sheets. Tidak ada = butang bonus tidak dipaparkan. Pautan lama masih ada dalam sejarah Git; untuk menutup sepenuhnya, jana salinan templat baharu dan matikan perkongsian templat lama.)
 
 ## Deploy
