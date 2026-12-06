@@ -4,8 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGIN = "https://multirich.my"
-# SEMENTARA: RM1 untuk ujian pembelian Live oleh pemilik. Pulihkan kepada "4900" selepas ujian.
-PRICE_SEN = "100"           # SEMENTARA RM1 (asal "4900" = RM49 pelancaran)
+PRICE_SEN = "4900"          # harga dicaj (RM49 pelancaran)
 REGULAR_PRICE_SEN = "7900"  # harga biasa dipaparkan sebagai rujukan (RM79)
 PDF_KEY = "ebook-v1.0.pdf"
 CHIP_MODE = "test"
