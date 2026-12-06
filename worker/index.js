@@ -1,8 +1,8 @@
 // cookie-ebook-api — Cloudflare Worker (single file, paste-able in dashboard "Edit code")
 // Bindings : DB (D1 cookie-ebook-orders), FILES (R2 cookie-ebook-files)
-// Text vars: ALLOWED_ORIGIN, PRICE_SEN, PDF_KEY, CHIP_MODE, SHEETS_COPY_URL (pilihan)
+// Text vars: ALLOWED_ORIGIN, PRICE_SEN, REGULAR_PRICE_SEN, PDF_KEY, CHIP_MODE, SHEETS_COPY_URL (pilihan)
 // Secrets  : CHIP_SECRET_KEY, CHIP_BRAND_ID
-// Routes   : POST /checkout | POST /webhook/chip | POST /order/status | POST /download
+// Routes   : GET /config | POST /checkout | POST /webhook/chip | POST /order/status | POST /download
 // Akses    : pembeli memegang `claim` rahsia (rawak, hash sahaja disimpan). ID order sahaja TIDAK memberi akses.
 
 const CHIP = "https://gate.chip-in.asia/api/v1";
@@ -196,6 +196,9 @@ export default {
       if (pathname === "/webhook/chip" && request.method === "POST") return await webhook(request, env);
       if (pathname === "/order/status" && request.method === "POST") return await orderStatus(request, env);
       if (pathname === "/download" && request.method === "POST") return await download(request, env);
+      if (pathname === "/config" && request.method === "GET") {
+        return json(env, { currency: "MYR", price_sen: parseInt(env.PRICE_SEN, 10), regular_price_sen: parseInt(env.REGULAR_PRICE_SEN, 10) || null });
+      }
       if (pathname === "/health") return json(env, { ok: true, mode: env.CHIP_MODE });
       return new Response("Not found", { status: 404 });
     } catch (e) {
