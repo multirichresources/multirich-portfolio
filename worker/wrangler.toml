@@ -8,7 +8,6 @@ PRICE_SEN = "4900"          # harga dicaj (RM49 pelancaran)
 REGULAR_PRICE_SEN = "7900"  # harga biasa dipaparkan sebagai rujukan (RM79)
 PDF_KEY = "ebook-v1.0.pdf"
 CHIP_MODE = "test"
-SHEETS_COPY_URL = "https://docs.google.com/spreadsheets/d/1QJXfmqgvxN1kgjYSU797RYn_M40qqTqMYeyH7KTNLUM/copy"  # templat bonus (pembeli diminta salin; sheet asal kekal baca sahaja)
 
 [[d1_databases]]
 binding = "DB"
@@ -19,4 +18,4 @@ database_id = "5fb8e7c5-3a9e-4695-a651-3e56bbb67bd5"
 binding = "FILES"
 bucket_name = "cookie-ebook-files"
 
-# Secrets (CHIP_SECRET_KEY, CHIP_BRAND_ID) ditetapkan di dashboard sahaja, bukan di sini.
+# Secrets (CHIP_SECRET_KEY, CHIP_BRAND_ID, BONUS_COPY_URL) ditetapkan di dashboard sahaja, bukan di sini.

@@ -29,8 +29,8 @@ ALTER TABLE orders ADD COLUMN full_name TEXT;
 Secret `TOKEN_SECRET` tidak lagi digunakan dan boleh dipadam.
 
 ## Pembolehubah dan secret
-- Text (dalam `worker/wrangler.toml`): `ALLOWED_ORIGIN`, `PRICE_SEN` (harga dicaj), `REGULAR_PRICE_SEN` (harga biasa, rujukan paparan), `PDF_KEY`, `CHIP_MODE`, `SHEETS_COPY_URL` (kosong = bonus tidak dipaparkan)
-- Secret (dashboard sahaja): `CHIP_SECRET_KEY`, `CHIP_BRAND_ID`
+- Text (dalam `worker/wrangler.toml`): `ALLOWED_ORIGIN`, `PRICE_SEN` (harga dicaj), `REGULAR_PRICE_SEN` (harga biasa, rujukan paparan), `PDF_KEY`, `CHIP_MODE`
+- Secret (dashboard sahaja): `CHIP_SECRET_KEY`, `CHIP_BRAND_ID`, `BONUS_COPY_URL` (pilihan; pautan `/copy` templat bonus Google Sheets. Tidak ada = butang bonus tidak dipaparkan. Pautan lama masih ada dalam sejarah Git; untuk menutup sepenuhnya, jana salinan templat baharu dan matikan perkongsian templat lama.)
 
 ## Deploy
 1. PR dikaji, kemudian **merge dengan kelulusan Abang Mate**.
