@@ -10,6 +10,8 @@ Tiada rahsia dalam fail ini. Rahsia hanya dalam secret Cloudflare.
 ## Model akses (selepas pembaikan keselamatan)
 - ID order **bukan** bukti pemilikan. Ia hanya ada dalam URL redirect CHIP.
 - Semasa checkout, Worker jana `claim` rawak (256-bit). Hanya **hash SHA-256** disimpan di D1. `claim` dihantar sekali ke pelayar pembeli dan disimpan dalam `localStorage`, **tidak pernah dalam URL**.
+- Simpanan ikut order: kunci `cookie_ebook_order:<order_id>` (satu kunci setiap order, jadi checkout kedua tidak menimpa order pertama). Logik dalam `panduan-cookie-traffic/checkout-flow.js`.
+- Checkout berhenti jika simpanan gagal: (1) sebelum memanggil `/checkout`, simpanan diuji tulis dan baca (jika gagal, tiada pembayaran dicipta); (2) selepas order dicipta, claim disimpan dan dibaca semula sebelum redirect ke CHIP (jika gagal, tiada redirect dan mesej ralat dipaparkan; order `pending` yang tinggal tidak boleh dibayar tanpa melalui CHIP dan tiada akses diberi).
 - `POST /order/status` dan `POST /download` memerlukan `id` + `claim`. Claim salah, tiada, atau milik order lain memberi 404 yang sama (order tidak boleh diteka).
 - PDF dihantar terus oleh Worker (tiada pautan awam). Had 5 muat turun dan 30 hari selepas bayaran. Boleh dibatalkan (`revoked=1`).
 - Batasan: halaman terima kasih hanya berfungsi pada pelayar yang sama dengan pembelian. Jika pembeli hilang akses, penjual boleh semak order dan putuskan pengeluaran semula (lihat bawah). Penghantaran e-mel automatik di luar skop Issue #2 dan memerlukan kelulusan berasingan.
@@ -49,4 +51,5 @@ Secret `TOKEN_SECRET` tidak lagi digunakan dan boleh dipadam.
 - Hash `claim` tidak boleh dipulihkan kepada claim asal. Kunci CHIP jangan ditampal dalam chat, Git atau log.
 
 ## Ujian
-`node --experimental-sqlite worker/test/worker.test.mjs` (simulasi lokal, CHIP tiruan).
+- `node --experimental-sqlite worker/test/worker.test.mjs` (Worker: simulasi lokal, CHIP tiruan, 32 ujian)
+- `node worker/test/checkout-flow.test.mjs` (logik checkout pelayar dengan storan tiruan, 14 ujian)
