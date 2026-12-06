@@ -7,7 +7,7 @@ ALLOWED_ORIGIN = "https://multirich.my"
 PRICE_SEN = "4900"
 PDF_KEY = "ebook-v1.0.pdf"
 CHIP_MODE = "test"
-SHEETS_COPY_URL = ""  # URL salinan Google Sheets pembeli; kosong = tiada bonus dipaparkan
+SHEETS_COPY_URL = "https://docs.google.com/spreadsheets/d/1QJXfmqgvxN1kgjYSU797RYn_M40qqTqMYeyH7KTNLUM/copy"  # templat bonus (pembeli diminta salin; sheet asal kekal baca sahaja)
 
 [[d1_databases]]
 binding = "DB"
